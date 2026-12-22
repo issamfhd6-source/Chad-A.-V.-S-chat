@@ -1,0 +1,50 @@
+# 
+name: Setup Project
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Java and Kotlin
+        uses: actions/setup-java@v3
+        with:
+          java-version: '17'
+          distribution: 'corretto'
+
+      - name: Setup Gradle
+        uses: gradle/gradle-build-action@v2
+        with:
+          gradle-version: 8.2
+
+      - name: Generate Project Structure
+        run: |
+          mkdir -p app/src/main/kotlin/com/chad/app
+          mkdir -p app/src/main/res/layout
+          touch app/src/main/kotlin/com/chad/app/MainActivity.kt
+          touch app/src/main/res/layout/activity_main.xml
+          touch app/build.gradle.kts
+          touch settings.gradle.kts
+
+      - name: Initialize Git
+        run: |
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
+          git add .
+          git commit -m "Initial commit"
+
+      - name: Create GitHub repository
+        uses: peter-evans/create-pull-request@v5
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: main
+          title: "Initial project structure"
+          body: "Generated initial project structure"
